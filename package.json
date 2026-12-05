@@ -67,6 +67,12 @@
   "dotrino": {
     "site": "content",
     "dist": "web",
-    "build": "true"
+    "build": "true",
+    "release": {
+      "tags": {
+        "v": ".",
+        "content-client-v": "lib"
+      }
+    }
   }
 }
