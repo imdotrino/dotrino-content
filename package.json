@@ -63,5 +63,10 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "dotrino": {
+    "site": "content",
+    "dist": "web",
+    "build": "true"
   }
 }
