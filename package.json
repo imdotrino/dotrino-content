@@ -1,6 +1,6 @@
 {
   "name": "@dotrino/content",
-  "version": "0.7.5",
+  "version": "0.8.0",
   "description": "Nodo de contenido del ecosistema Dotrino: guarda los bytes del usuario direccionados por su hash (cid), en su propia maquina y, si el dueno quiere, respaldados en su propio bucket (R2, Backblaze, Hetzner, Storj o S3). Lo publico sale por URL directa; lo privado, cifrado y solo por la red Dotrino.",
   "type": "module",
   "bin": {
@@ -23,11 +23,11 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@dotrino/identity": "0.135.0",
-    "@dotrino/proxy-client": "0.45.3",
-    "@dotrino/remote-agent": "0.30.0",
+    "@dotrino/identity": "0.143.1",
+    "@dotrino/proxy-client": "0.54.0",
+    "@dotrino/remote-agent": "0.45.0",
     "@dotrino/update": "0.12.1",
-    "@dotrino/vault": "0.115.0"
+    "@dotrino/vault": "0.124.0"
   },
   "optionalDependencies": {
     "@dotrino/webrtc": "0.1.0"
