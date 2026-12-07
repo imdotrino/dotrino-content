@@ -1148,3 +1148,37 @@ encendido —o siempre, si hay bucket—. Eco es el ejemplo trabajado: el eco y 
 van públicos al node **con el mismo TTL de 24 h que el beacon** (lo efímero sigue
 siendo efímero), el pin geo lleva solo la referencia, y quien lo lee resuelve la
 imagen por URL o por la red. Sin node, eco publica texto, igual que antes.
+
+## 17. Contenido efímero: el buzón del perfil lo sirve un aparato de la cuenta — DECIDIDO (2026-12-07), sin hacer
+
+> Del dueño, a propósito de los videos de más de 768 KB que no llegaban al teléfono: *«creería que
+> es el content server el que se ajusta a lo que pido»*, *«es un servicio que lo levanta un
+> dispositivo por su cuenta, no debería el usuario hacer nada más que tener un dispositivo con la
+> capacidad de hacerlo»*, *«dispositivos que corren en PC como el vault o el terminal deberían poder
+> hacerlo si tienen la configuración del perfil»*.
+
+**Acota el §7 para un caso**: el §7 descartó el túnel de streaming para servir el contenido del
+usuario. Para las **transferencias efímeras** (lo grande que va de un aparato a otro) el dueño lo
+reabre: un node lo sirve por un túnel. El contenido persistente sigue como dice el §7.
+
+- **Lo grande se pide al que lo envía** (`dotrino-proxy-client/docs/transporte-del-perfil.md` §4):
+  por la red solo va un aviso sellado (qué es, tamaño, hash, llave, dónde pedirlo), y el que recibe
+  lo pide por el mejor camino que tenga. Hoy (proxy-client 0.56.0) el «dónde» es la URL del bucket
+  del perfil.
+- **Lo sirve un aparato de la cuenta que pueda**: un node de contenido dentro de lo que ya corre en
+  un PC (la bóveda, el agente de terminal) con la configuración del perfil. Se enciende solo; el
+  usuario no hace nada más que tener ese aparato.
+- **Un aparato que no puede servir** (tablet, teléfono, navegador) **sube a ese node** de su cuenta y
+  reutiliza su servidor.
+- **Subir es autenticado** (el acta: solo aparatos de la cuenta). **Bajar es abierto**: lo subido
+  va cifrado con la llave del aviso, caduca solo y su URL no es estática (dueño: *«cualquiera puede
+  bajarse el archivo pero como están cifrados y se borran y las urls no son estáticas no me
+  preocuparía»*).
+- **Sale a internet por un túnel** que levanta el node solo, sin puertos abiertos (candidato: un
+  Cloudflare Quick Tunnel, gratis y sin cuenta). El bucket del perfil queda como otro sitio más de
+  donde pedir.
+- **Es de este repo, y lo usan los demás** por el pilar (`proxy-client`), no cada app por su cuenta.
+
+Ya existe la mitad: la cola de mensajes en tránsito del proxio guarda aquí sobres sellados con
+`ttl` y los borra al vencer. Falta el modo efímero por URL (subida autenticada, caducidad, URL que
+cambia), el túnel y que el pilar sepa pedirle a un node de la cuenta.
