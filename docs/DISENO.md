@@ -1149,7 +1149,7 @@ van públicos al node **con el mismo TTL de 24 h que el beacon** (lo efímero si
 siendo efímero), el pin geo lleva solo la referencia, y quien lo lee resuelve la
 imagen por URL o por la red. Sin node, eco publica texto, igual que antes.
 
-## 17. Contenido efímero: el buzón del perfil lo sirve un aparato de la cuenta — DECIDIDO (2026-12-07), sin hacer
+## 17. Contenido efímero: el buzón del perfil lo sirve un aparato de la cuenta — DECIDIDO (2026-12-07), fase 1 hecha
 
 > Del dueño, a propósito de los videos de más de 768 KB que no llegaban al teléfono: *«creería que
 > es el content server el que se ajusta a lo que pido»*, *«es un servicio que lo levanta un
@@ -1177,8 +1177,23 @@ reabre: un node lo sirve por un túnel. El contenido persistente sigue como dice
 - **Sale a internet por un túnel** que levanta el node solo, sin puertos abiertos (candidato: un
   Cloudflare Quick Tunnel, gratis y sin cuenta). El bucket del perfil queda como otro sitio más de
   donde pedir.
-- **Es de este repo, y lo usan los demás** por el pilar (`proxy-client`), no cada app por su cuenta.
+- **Vive en `@dotrino/remote-agent`** (`src/ephemeral.js`; dueño, 2026-12-07, al elegir entre
+  ese paquete y este repo): lo usan la bóveda, el terminal y todo agente Node sin instalar nada
+  aparte, y un node de contenido lo reutiliza. Las apps lo ven por el pilar (`proxy-client`), como
+  el buzón del perfil.
+- **Túnel elegible** (`TUNNEL_PROVIDER` en el cajón `transport`): `cloudflare` (Quick Tunnel; el
+  binario `cloudflared` se baja una vez, versión fija y comprobada por hash) o `ngrok` (con
+  `NGROK_AUTHTOKEN` y el binario en el PATH).
 
-Ya existe la mitad: la cola de mensajes en tránsito del proxio guarda aquí sobres sellados con
-`ttl` y los borra al vencer. Falta el modo efímero por URL (subida autenticada, caducidad, URL que
-cambia), el túnel y que el pilar sepa pedirle a un node de la cuenta.
+**Fase 1, hecha (remote-agent 0.49.0, terminal agent 0.62.0, vaultd 0.203.0 en la TUI):** un agente
+con `TUNNEL_PROVIDER` en el cajón levanta él solo, al primer envío grande, un servidor HTTP local
+detrás del túnel, y se lo da al pilar como buzón: sube ahí el sobre cifrado (URL local con token de
+un solo objeto) y el aviso lleva la URL del túnel. El que recibe la baja como de un bucket. El
+servidor borra lo caducado (24 h). Probado con un Quick Tunnel real (3 MB ida y vuelta).
+
+**Falta:**
+- **Fase 2: que otro aparato suba al servidor de uno de la cuenta** (la tablet, el teléfono, el
+  navegador). Hace falta que el servidor se anuncie a la cuenta y una subida autenticada por el acta
+  (hoy el token solo lo conoce el propio proceso).
+- **La bóveda en Node no lo usa todavía**: no saca el transporte del perfil (su llave de
+  comunicación no recibe sobres). Hoy lo enciende el agente de terminal.
