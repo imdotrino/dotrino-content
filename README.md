@@ -15,6 +15,12 @@ autohospedado por el usuario. Diseño completo en
 
 ## Uso
 
+Los paquetes `@dotrino/*` no están en npmjs: salen del registro de Dotrino. Díselo a npm una vez por máquina:
+
+```bash
+npm config set @dotrino:registry https://dotrino-deps.s3.amazonaws.com/npm/
+```
+
 > **El paquete se llama `@dotrino/content` desde la 0.3.13.** Hasta la 0.3.12 se publicó
 > como `dotrino-content`, fuera del scope, y era el único del ecosistema así — el resto de
 > los daemons (`@dotrino/vaultd`, `@dotrino/sealers`, `@dotrino/terminal-agent`,
