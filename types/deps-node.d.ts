@@ -19,6 +19,10 @@ declare module '@dotrino/remote-agent/link' {
   /** null si no existe; lanza `link-unreadable` si existe y no se puede leer. */
   export function loadLink (dir?: string): DotrinoDeviceLink | null
   export function saveLink (dir: string, link: object): void
+  /** Guarda el acta en el enlace (lo muta) solo si se puede comprobar. */
+  export function keepRecord (link: object, candidate: object | null | undefined, sealerChain?: object[] | null): Promise<{ adopt: boolean, reason: string }>
+  /** Trae y guarda el acta si el enlace no la tiene (caché del proxio, después la bóveda). No lanza. */
+  export function ensureRecord (link: DotrinoDeviceLink, opts?: { dir?: string }): Promise<{ ok: boolean, seq?: number, reason?: string }>
 }
 
 declare module '@dotrino/remote-agent/agent' {
@@ -82,6 +86,7 @@ declare module '@dotrino/vault/service' {
     proxy?: string
     ns?: string
     enc?: { privateJwk?: import('node:crypto').JsonWebKey, [k: string]: unknown }
+    acta?: object
     [k: string]: unknown
   } | null
   export function enrollService (opts: {

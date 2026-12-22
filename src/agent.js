@@ -21,7 +21,7 @@
  */
 import { pubkeyId } from '@dotrino/identity/capabilities'
 import { startRemoteAgent } from '@dotrino/remote-agent/agent'
-import { dataDir, loadLink } from '@dotrino/remote-agent/link'
+import { dataDir, ensureRecord, loadLink } from '@dotrino/remote-agent/link'
 import { startAnnounce } from './announce.js'
 import { startPublicFetch } from './fetch.js'
 import { createOps } from './ops.js'
@@ -68,6 +68,16 @@ export async function startContentAgent ({
   // `networkOverride`: solo para pruebas, para juzgar un proxio local como si fuera otro.
   const nodeProxy = networkOverride || proxyUrl || link.proxy || null
   const dispatch = createOps(node, { owner, version, proxyUrl: nodeProxy })
+
+  // EL ACTA ANTES DE ARRANCAR. Desde el 2026-12-15 la bóveda no atiende una petición sin
+  // sellar, y sin acta en el enlace no se sabe a qué bóvedas sellarla: el agente se quedaría
+  // sin lista de aparatos y sin atender a nadie. Un enlace de antes de remote-agent 0.57.0 no
+  // la tiene; `ensureRecord` la busca en la caché del proxio y, si no, en la bóveda. Con un
+  // transporte inyectado (pruebas) la bóveda de mentira contesta sin sellar y no hace falta.
+  if (!client) {
+    const rec = await ensureRecord(link, { dir })
+    if (!rec.ok) throw new Error(`this node has no trusted record of its account (${rec.reason}); the vault rejects unsealed requests`)
+  }
 
   /** Por dónde va una sesión, mirado como mucho cada 5 s: una subida son miles de partes. */
   /** @type {WeakMap<import('@dotrino/remote-agent/agent').AgentSession, { route: string, at: number }>} */

@@ -52,11 +52,12 @@ export async function enrollToVault (qr, { dir = serviceDir(), onCode, onReplace
 
   // El plano de control usa la misma identidad. `saveLink` es de remote-agent, y su
   // formato es el que lee `startRemoteAgent` al arrancar.
-  const { saveLink } = await import('@dotrino/remote-agent/link')
+  const { saveLink, keepRecord } = await import('@dotrino/remote-agent/link')
   const { readServiceIdentity } = await import('@dotrino/vault/service')
-  const proxy = readServiceIdentity(dir)?.proxy
+  const saved = readServiceIdentity(dir)
+  const proxy = saved?.proxy
   if (!proxy) throw new Error(`the enrolled identity in ${dir} does not say which proxy to use`)
-  saveLink(linkDir(), {
+  const link = {
     device: res.device,
     cert: res.cert,
     iss: res.iss,
@@ -64,7 +65,12 @@ export async function enrollToVault (qr, { dir = serviceDir(), onCode, onReplace
     proxy,
     label: label || 'content',
     at: Date.now()
-  })
+  }
+  // EL ACTA DEL ALTA, al enlace: sin ella el plano de control no sabe a qué bóvedas sellar sus
+  // peticiones, y desde el 2026-12-15 una petición sin sellar no se atiende. `keepRecord` solo
+  // la guarda si la puede comprobar; si no, el arranque la busca (`ensureRecord`).
+  if (saved.acta) await keepRecord(link, saved.acta)
+  saveLink(linkDir(), link)
   return res
 }
 
